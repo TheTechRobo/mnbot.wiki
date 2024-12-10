@@ -1,5 +1,7 @@
 The tracker protocol is really simple. It uses Websocket connections to reduce overhead. Connections have no state, except for HTTP Basic authentication to determine which pipeline the tracker is communicating with.
 
+All commands must be atomic. Either they succeed, or they do not succeed. If something goes wrong, all persistent state must remain consistent. This allows for retries and makes the system more robust.
+
 # Schema
 
 ## Requests
