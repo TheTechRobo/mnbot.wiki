@@ -41,4 +41,13 @@ Claims an item corresponding to pipeline type `pipeline`.
 
 Elicits a response with a status code of 200. If an item was found, it is contained in the `item` field of the payload. Otherwise, the `item` field of the payload is null.
 
+### `Item:fail`
+Request parameters:
+- `id`: Identifier of the item.
+- `message`: Failure reason.
+
+Fails an item. It may or may not be cycled back into the queue.
+
+Elicits a response with a status code of 204 and no payload.
+
 ## Advisories
