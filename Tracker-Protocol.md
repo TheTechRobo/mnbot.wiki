@@ -29,7 +29,7 @@ Advisories are a special case. They are not directly triggered by a request; ins
 ### `System:ping`
 No parameters.
 
-Ensures the connection is still alive. The Websocket protocol does have its own ping mechanism at the protocol level, but some libraries do not fully expose it.
+Heartbeat; signals to the server that it is still connected and ready. Also ensures the connection is still functional.
 
 Elicits a response with a status code of 204 and no payload.
 
@@ -39,7 +39,7 @@ Request parameters:
 
 Claims an item corresponding to pipeline type `pipeline`.
 
-Elicits a response with a status code of 200. If an item was found, it is contained in the `item` field of the payload. Otherwise, the `item` field of the payload is null.
+Elicits a response with a status code of 200. If an item was found, it is contained in the `item` field of the payload. Otherwise, the `item` field of the payload is null, and the `message` field is set to a human-readable reason why an item could not be provided.
 
 ### `Item:fail`
 Request parameters:
@@ -47,6 +47,25 @@ Request parameters:
 - `message`: Failure reason.
 
 Fails an item. It may or may not be cycled back into the queue.
+
+Elicits a response with a status code of 204 and no payload.
+
+### `Item:store`
+Request parameters:
+- `id`: The identifier of the item.
+- `result`: The result to store.
+- `tries`: The client's understanding of what try the item is on, because it's possible it's out of sync with the database.
+- `result_type`: The type of result.
+
+Saves a result associated with the item.
+
+Elicits a response with a status code of 201, and a `new_id` field containing the generated primary key of the result.
+
+### `Item:finish`
+Request parameters:
+- `id`: The identifier of the item.
+
+Marks an item as finished.
 
 Elicits a response with a status code of 204 and no payload.
 
