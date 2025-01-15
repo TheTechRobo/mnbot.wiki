@@ -41,7 +41,7 @@ Required environment variables:
 
 ### In Docker (recommended for prod)
 
-docker-compose is in `tracker_dc`. Copy `.env-example` to `.env` and make changes as necessary. It will initialise the database for you. That will be fixed soon™.
+docker-compose is in `tracker_dc`. Copy `.env-example` to `.env` and make changes as necessary. It will initialise the database for you.
 
 ### Before your first client
 
