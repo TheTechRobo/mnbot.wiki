@@ -55,8 +55,12 @@ Now generate a secret in some way. It should be fixed-length and hard to brute-f
 
 Then run:
 ```javascript
-r.db("mnbot").table("server_secrets").insert({"id": "an_interesting_username", "val": "your_hash_or_uuid"})
+r.db("mnbot").table("server_secrets").insert({"id": "an_interesting_pipeline_id", "val": "your_hash_or_uuid"})
 ```
+
+**IMPORTANT:** It is imperative that each client (EVEN ONES ON THE SAME SERVER) use a different `id`. The server and IRC bot both assume that this is the case.
+
+**Scaling up:** In future, it will be possible to make one client run multiple jobs in parallel. The code is there, but it has not yet been audited for race conditions.
 
 ## Client
 
