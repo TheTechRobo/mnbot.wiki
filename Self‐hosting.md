@@ -1,0 +1,71 @@
+Self-hosting mnbot isn't too difficult.
+
+# Basic instructions
+
+## Debugging
+
+### RethinkDB inspection
+
+Each docker-compose.yml has its own RethinkDB instance. For debugging purposes, these can be accessed at:
+
+- Client: `localhost:4186`
+- Target: `localhost:4184`
+- Tracker: `localhost:4183`
+
+Be careful with the client's RethinkDB instance, as it hosts Warcprox's dedup DB. Deleting records is fine (mnbot does it after 7 days) but if you modify them to point to the wrong record, you'll make warcprox write incorrect revisit records. That's bad.
+
+Outside of Docker, it is ok if you make them use the same RethinkDB instance.
+
+## Tracker, IRC bot, dashboard
+
+### Outside of docker (recommended for dev)
+
+Requirements: 
+- Python 3.11+
+- RethinkDB
+- `rethinkdb` Python module (latest or else you will run into Python compatibility issues)
+- Latest version of https://github.com/TheTechRobo/rue (it is very much in flux right now)
+  - You must initialise the database using `util/create.py mnbot <MAX_TRIES>`
+    - Set MAX_TRIES to 1 during debugging for quicker feedback on failures
+  - Then create a `server_secrets` table in the mnbot database
+- https://github.com/TheTechRobo/bot2h (ideally latest version)
+- `validators` module
+
+Required environment variables:
+
+- `H2IBOT_GET_URL`: The [http2irc](https://gitea.arpa.li/ArchiveTeam/http2irc) URL to use for receiving messages.
+- `H2IBOT_POST_URL`: The http2irc URL to use for sending messages.
+- `TRACKER_BASE_URL`: Base URL of the dashboard, so it can be referred to in IRC
+- `DOCUMENTATION_URL`: URL to the documentation, so it can be referred to in IRC
+- `INFO_URL`: info URL; will be added to the user agent in all jobs that do not use `--stealth-ua`
+
+### In Docker (recommended for prod)
+
+docker-compose is in `tracker_dc`. Copy `.env-example` to `.env` and make changes as necessary. It will initialise the database for you. That will be fixed soon™.
+
+### Before your first client
+
+Go to the RethinkDB web UI for the tracker, click Data Explorer, then run:
+
+```javascript
+r.db("mnbot").tableCreate("server_secrets")
+```
+
+Now generate a secret in some way. It should be fixed-length and hard to brute-force. A hash or UUID of some sort is recommended.
+
+Then run:
+```javascript
+r.db("mnbot").table("server_secrets").insert({"id": "an_interesting_username", "val": "your_hash_or_uuid"})
+```
+
+## Client
+
+Because of all the dependencies, it is recommended to run this in Docker, even during development. This means you will have to `docker compose build && docker compose up` whenever you make a change.
+
+Copy `.env-example` to `.env` and make changes as necessary. You should not need to modify `docker-compose.yml`, it is self-contained.
+
+**Tracker URL needs basic authentication corresponding to the `server_secrets` table.** This can be done like `https://username:password@hostname`. Username is the id, password is the val.
+
+## Target
+
+The target is in `target`. Copy `.env-example` to `.env` and make changes as necessary. Build times are slow because Rust, so for debugging, you'll probably want to do it without the container. If any Rust magicians know how to improve this please let me know.
