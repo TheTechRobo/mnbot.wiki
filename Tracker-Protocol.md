@@ -45,6 +45,7 @@ Elicits a response with a status code of 200. If an item was found, it is contai
 Request parameters:
 - `id`: Identifier of the item.
 - `message`: Failure reason.
+- `attempt`: The client's understanding of what attempt the item is on, because it's possible it's out of sync with the database.
 
 Fails an item. It may or may not be cycled back into the queue.
 
@@ -54,7 +55,7 @@ Elicits a response with a status code of 204 and no payload.
 Request parameters:
 - `id`: The identifier of the item.
 - `result`: The result to store.
-- `tries`: The client's understanding of what try the item is on, because it's possible it's out of sync with the database.
+- `attempt`: The client's understanding of what attempt the item is on, because it's possible it's out of sync with the database.
 - `result_type`: The type of result.
 
 Saves a result associated with the item.
