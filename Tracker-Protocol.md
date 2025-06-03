@@ -1,6 +1,6 @@
 The tracker protocol is really simple. It uses Websocket connections to reduce overhead. Connections have no state, except for HTTP Basic authentication to determine which pipeline the tracker is communicating with.
 
-All commands must be atomic. Either they succeed, or they do not succeed. If something goes wrong, all persistent state must remain consistent. This allows for retries and makes the system more robust.
+All commands must be atomic. Either they succeed, or they do not succeed, and there is no intermediate state. If something goes wrong, all persistent state must remain consistent. This allows for retries and makes the system more robust.
 
 # Schema
 
@@ -35,9 +35,9 @@ Elicits a response with a status code of 204 and no payload.
 
 ### `Item:claim`
 Request parameters:
-- `pipeline`: Pipeline type to dequeue from. (e.g. brozzler, zeno)
+- `pipeline_type`: Pipeline type to dequeue from. (e.g. brozzler, zeno)
 
-Claims an item corresponding to pipeline type `pipeline`.
+Claims an item corresponding to the given pipeline type.
 
 Elicits a response with a status code of 200. If an item was found, it is contained in the `item` field of the payload. Otherwise, the `item` field of the payload is null, and the `message` field is set to a human-readable reason why an item could not be provided.
 
@@ -46,6 +46,7 @@ Request parameters:
 - `id`: Identifier of the item.
 - `message`: Failure reason.
 - `attempt`: The client's understanding of what attempt the item is on, because it's possible it's out of sync with the database.
+- `fatal`: Whether or not the error is fatal. (A fatal error won't requeue the item.)
 
 Fails an item. It may or may not be cycled back into the queue.
 
@@ -57,6 +58,7 @@ Request parameters:
 - `result`: The result to store.
 - `attempt`: The client's understanding of what attempt the item is on, because it's possible it's out of sync with the database.
 - `result_type`: The type of result.
+- `decode_fields`: Sometimes, like with screenshots, the field can't be stored in JSON. If this field is present, it should be an array of fields to decode (with Python's `base64.b85decode` base85 function).
 
 Saves a result associated with the item.
 
