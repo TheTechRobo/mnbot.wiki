@@ -1,5 +1,7 @@
 Self-hosting mnbot isn't too difficult.
 
+NOTE! These instructions will change a lot soon. Buyer beware!
+
 # Basic instructions
 
 ## Debugging
@@ -68,7 +70,36 @@ Because of all the dependencies, it is recommended to run this in Docker, even d
 
 Copy `.env-example` to `.env` and make changes as necessary. You should not need to modify `docker-compose.yml`, it is self-contained.
 
-**Tracker URL needs basic authentication corresponding to the `server_secrets` table.** This can be done like `https://username:password@hostname`. Username is the id, password is the val.
+(Note: the tracker URL needs basic authentication corresponding to the `server_secrets` table. This can be done like `https://username:password@hostname`. Username is the id, password is the val.)
+
+### Before spinning up
+
+Try `docker compose run chrome_test /bin/chromium`.
+
+If Chrome spits out a bunch of dbus warnings, but otherwise starts up, check the VNC output to make sure it really did. You can skip this next section.
+
+If Chrome fails to start with `Operation not permitted` or `Permission denied`, check dmesg for conflicts with AppArmor. If AppArmor is complaining, especially if it's about the usage of userns_create, awesome! Read on.
+
+#### Fixing conflicts with AppArmor
+
+AppArmor sometimes is configured to disable userspace namespacing. Chromium relies on namespacing for sandboxing. (If you're worried about disabling AppArmor protections, remember that the whole reason we're doing this is so the untrusted code can be sandboxed away.)
+
+Many distros offer an existing configuration for Chromium. On my system, these are stored in `ls /etc/apparmor.d`, and the one we want is called `chromium`. In case this isn't on your system, either find an existing profile or create a new one similar to this one stored on my system:
+
+```
+abi <abi/4.0>,
+include <tunables/global>
+
+profile chromium flags=(unconfined) {
+  userns,
+
+  # Site-specific additions and overrides. See local/README for details.
+  include if exists <local/chromium>
+}
+```
+...and either globally install it or load it temporarily with `apparmor_parser -r -W /path/to/your_profile`.
+
+Then change the value of `APPARMOR_PROFILE` in `.env`. (Changing `chromium` to something else to avoid conflicting with another profile is fine as long as whatever is in `.env` reflects the correct name.)
 
 ## Target
 
