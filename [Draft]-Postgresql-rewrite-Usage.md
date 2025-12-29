@@ -5,14 +5,14 @@ Job rules are a powerful part of mnbot. They control crawl settings based on sco
 As an example:
 
 ```
-# Queue all outlinks on a domain
-<user> !rule [JOBID] rmatch(r"^https?://(www\.)?example\.org/") --accept
+# Queue all outlinks on a domain up to a depth of 5
+<user> !rule [JOBID] rmatch(r"^https?://(www\.)?example\.org/") && item.level < 5 --accept
 
 # ... except ones under a certain path (items already queued will be unaffected)
 <user> !rule [JOBID] rmatch(r"^https?://(www\.)?example\.org/bad-path(/|$)") --reject
 
 # ... but this specific page is fine!
-<user> !rule [JOBID] rmatch(r"^https?://(www\.)?example\.org/bad-path/specific-page") --accept --order 10
+<user> !rule [JOBID] rmatch(r"^https?://(www\.)?example\.org/bad-path/specific-page") --accept --rule-order 10
 
 # Mistakenly queued a bunch of pages? Skip them! (When they are disclaimed, their status will immediately be set to SKIPPED rather than be processed.)
 <user> !rule [JOBID] rmatch(r"^https?://(www\.)?example\.org/whoops(/|$)") --skip --reject
