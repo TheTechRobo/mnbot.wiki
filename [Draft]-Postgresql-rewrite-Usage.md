@@ -1,0 +1,26 @@
+# Job rules
+
+Job rules are a powerful part of mnbot. They control crawl settings based on scope expressions you provide.
+
+As an example:
+
+```
+# Queue all outlinks on a domain
+<user> !rule [JOBID] rmatch(r"^https?://(www\.)?example\.org/") --accept
+
+# ... except ones under a certain path (items already queued will be unaffected)
+<user> !rule [JOBID] rmatch(r"^https?://(www\.)?example\.org/bad-path(/|$)") --reject
+
+# ... but this specific page is fine!
+<user> !rule [JOBID] rmatch(r"^https?://(www\.)?example\.org/bad-path/specific-page") --accept --order 10
+
+# Mistakenly queued a bunch of pages? Skip them! (When they are disclaimed, their status will immediately be set to SKIPPED rather than be processed.)
+<user> !rule [JOBID] rmatch(r"^https?://(www\.)?example\.org/whoops(/|$)") --skip --reject
+
+# Some pages need some custom JavaScript...
+<user> !rule [JOBID] rmatch(r"^https?://(www\.)?example\.org/reactjs-nonsense/") --accept --custom-js https://transfer.archivete.am/...
+```
+
+All crawl settings are handled by job rules. This even includes settings like user agent.
+
+Match expressions are handled by [CEL](https://cel.dev/). The order of evaluation is the order value; if two rules share the same value, the order is settled by order of insertion. The last value is always the one used in the crawl.
