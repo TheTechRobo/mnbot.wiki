@@ -1,6 +1,6 @@
 Self-hosting mnbot isn't too difficult.
 
-NOTE! These instructions will change a lot soon. Buyer beware!
+NOTE! These instructions will change a lot soon, as a rewrite in PostgreSQL is in progress. Buyer beware!
 
 # Basic instructions
 
@@ -97,7 +97,19 @@ profile chromium flags=(unconfined) {
   include if exists <local/chromium>
 }
 ```
-...and either globally install it or load it temporarily with `apparmor_parser -r -W /path/to/your_profile`.
+...and either globally install it in your AppArmor directory or load it temporarily with `apparmor_parser -r -W /path/to/your_profile`. If globally installing it, make sure to reload the configuration; on my system `sudo systemctl reload apparmor.service` works.)
+
+<details><summary>(For systems that don't support ABI 4.0, like Debian bookworm, click here for one that worked for me.)</summary>
+
+```
+abi <abi/3.0>,
+include <tunables/global>
+
+profile chromium flags=(unconfined) {
+}
+```
+
+</details>
 
 Then change the value of `APPARMOR_PROFILE` in `.env`. (Changing `chromium` to something else to avoid conflicting with another profile is fine as long as whatever is in `.env` reflects the correct name.)
 
