@@ -21,6 +21,6 @@ As an example:
 <user> !rule [JOBID] rmatch(r"^https?://(www\.)?example\.org/reactjs-nonsense/") --accept --custom-js https://transfer.archivete.am/...
 ```
 
-All crawl settings are handled by job rules. This even includes settings like user agent.
+Most crawl settings can be managed by job rules. This even includes options like user agent.
 
 Match expressions are handled by [CEL](https://cel.dev/). The order of evaluation is the order value; if two rules share the same value, the order is settled by order of insertion. The last value is always the one used in the crawl.
