@@ -68,7 +68,7 @@ A job is considered complete when there are no pages in the READY or CLAIMED sta
 Tbd.
 
 ## Job rules
-Jobs can have rules attached to them - this is how most crawl behaviour is applied.
+Jobs can have rules attached to them - this is how most crawl behaviour is applied. To make the system easier to understand, each setting has its own set of rules, containing a default value and a list of `[scope, value]`.
 
 The following settings currently exist. Rules are applied in order, with the last value always having priority (multiple values are not supported).
 
