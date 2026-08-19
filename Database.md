@@ -36,8 +36,6 @@ Jobs are stored in a priority, FIFO queue. They have four states:
 
 Pipelines will "stick" to a certain job unless a better (sooner and/or lower nice value) option shows up. Consequently, if job state does not change, job distribution will not either.
 
-Claims can be given locks, either INDEFINITELY or UNTIL_FINISHED (which is cleared when the job is finished). If a claim is locked, the corresponding pipeline will not be assigned another job until it is cleared.
-
 ## Pages and relations
 Pages have two tables: the `pages` table, a priority and FIFO queue containing most of the information about the page, and the `relations` table, which stores a tree of where discovery occurs.
 
