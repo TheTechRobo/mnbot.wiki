@@ -1,14 +1,17 @@
+> [!NOTE]
+> This applies to the PostgreSQL rewrite, which has not yet been fully released.
+
 # Tracker
 
-The tracker keeps track of the queue and stores job results. The tracker uses [rue](https://github.com/TheTechRobo/rue).
+The tracker keeps track of the queue and stores job results. It uses PostgreSQL as the database; see [Database](Database) for more information on its schema.
 
 ## Bot
 
-Connects to an http2irc endpoint using [bot2h](https://github.com/TheTechRobo/bot2h), listening for commands to manipulate the queue. Stored in the `irc` directory.
+Connects to an http2irc endpoint using [bot2h](https://github.com/TheTechRobo/bot2h), listening for commands to manipulate the queue. Stored in the `irc` subdirectory.
 
 ## Server
 
-Serves items to the workers. See [Tracker Protocol](Tracker-Protocol) for information on how exactly that occurs. Uses the `server_secrets` RethinkDB table with id/value objects. Timing attacks can be used to discover the length of the secret, but not the content, so it is recommended to use a fixed-length secret such as a hash or UUID. Authentication is done via Basic authentication, where the username maps to the id, and the password maps to the value.
+Serves items to the workers. See [Tracker Protocol](Tracker-Protocol) for information on how exactly that occurs. Authentication is done via Basic authentication, where the username maps to the pipeline ID.
 
 ## Dashboard
 
@@ -31,6 +34,8 @@ The worker does the browsing. It controls a headless Chrome instance using [broz
 Uploads WARC files to the target. Relies on filename parsing to get certain information without parsing the WARC file.
 
 # Target
+
+The target will probably be removed soon, being replaced with a more generic solution.
 
 Runs [bullseye](https://github.com/TheTechRobo/bullseye).
 
