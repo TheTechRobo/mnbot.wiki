@@ -1,66 +1,34 @@
-Self-hosting mnbot isn't too difficult.
+> [!NOTE]
+> This applies to the PostgreSQL rewrite, which has not yet been fully released.
 
-NOTE! These instructions will change a lot soon, as a rewrite in PostgreSQL is in progress. Buyer beware!
+Self-hosting mnbot isn't too difficult.
 
 # Basic instructions
 
-## Debugging
-
-### RethinkDB inspection
-
-Each docker-compose.yml has its own RethinkDB instance. For debugging purposes, these can be accessed at:
-
-- Client: `localhost:4186`
-- Target: `localhost:4184`
-- Tracker: `localhost:4183`
-
-Be careful with the client's RethinkDB instance, as it hosts Warcprox's dedup DB. Deleting records is fine (mnbot does it after 7 days) but if you modify them to point to the wrong record, you'll make warcprox write incorrect revisit records. That's bad.
-
-Outside of Docker, it is ok if you make them use the same RethinkDB instance.
-
 ## Tracker, IRC bot, dashboard
+
+## Environment
+
+mnbot needs a PostgreSQL database (version 18 or higher) for the tracker.
 
 ### Outside of docker (recommended for dev)
 
-Requirements: 
-- Python 3.11+
-- RethinkDB
-- `rethinkdb` Python module (latest or else you will run into Python compatibility issues)
-- Latest version of https://github.com/TheTechRobo/rue (it is very much in flux right now)
-  - You must initialise the database using `util/create.py mnbot <MAX_TRIES>`
-    - Set MAX_TRIES to 1 during debugging for quicker feedback on failures
-  - Then create a `server_secrets` table in the mnbot database
-- https://github.com/TheTechRobo/bot2h (ideally latest version)
-- `validators` module
-
-Required environment variables:
-
-- `H2IBOT_GET_URL`: The [http2irc](https://gitea.arpa.li/ArchiveTeam/http2irc) URL to use for receiving messages.
-- `H2IBOT_POST_URL`: The http2irc URL to use for sending messages.
-- `TRACKER_BASE_URL`: Base URL of the dashboard, so it can be referred to in IRC
-- `DOCUMENTATION_URL`: URL to the documentation, so it can be referred to in IRC
-- `INFO_URL`: info URL; will be added to the user agent in all jobs that do not use `--stealth-ua`
+See .env-example for a list of required environment variables, and the Dockerfile for a list of dependencies. (The list will probably be copied here at some point.)
 
 ### In Docker (recommended for prod)
 
-docker-compose is in `tracker_dc`. Copy `.env-example` to `.env` and make changes as necessary. It will initialise the database for you.
+Copy `.env-example` to `.env` and make changes as necessary.
 
-### Before your first client
+### Creating a database
+If using Docker, use `docker compose run script ...`. Otherwise, run `python3 -m tracker.scripts ...` from the parent directory.
 
-Go to the RethinkDB web UI for the tracker, click Data Explorer, then run:
+The particular subcommand you will want is `create`. You will also want to specify the `--tries` argument which will be the default number of tries for each page (1 is useful for quick failure feedback during development; in production, mnbot uses 3 to allow up to 3 non-fatal errors before giving up).
 
-```javascript
-r.db("mnbot").tableCreate("server_secrets")
-```
+### Creating a pipeline
 
-Now generate a secret in some way. It should be fixed-length and hard to brute-force. A hash or UUID of some sort is recommended.
+The particular subcommand you will want is `add_pipeline <name>`. You can also specify `--matchonly` to create a matchonly pipeline (where jobs with no tag specified will not be claimed). Tags are added via IRC, not with this script.
 
-Then run:
-```javascript
-r.db("mnbot").table("server_secrets").insert({"id": "an_interesting_pipeline_id", "val": "your_hash_or_uuid"})
-```
-
-**IMPORTANT:** It is imperative that each client (EVEN ONES ON THE SAME SERVER) use a different `id`. The server and IRC bot both assume that this is the case.
+**IMPORTANT:** It is imperative that each client (EVEN ONES ON THE SAME SERVER) use a different name. The server and IRC bot both assume that this is the case.
 
 **Scaling up:** In future, it will be possible to make one client run multiple jobs in parallel. The code is there, but it has not yet been audited for race conditions.
 
@@ -70,13 +38,15 @@ Because of all the dependencies, it is recommended to run this in Docker, even d
 
 Copy `.env-example` to `.env` and make changes as necessary. You should not need to modify `docker-compose.yml`, it is self-contained.
 
-(Note: the tracker URL needs basic authentication corresponding to the `server_secrets` table. This can be done like `https://username:password@hostname`. Username is the id, password is the val.)
+(Note: the tracker URL needs basic authentication to register with the server. This can be done like `ws://pipeline_id:password@hostname`.)
+
+The client currently uses a RethinkDB database to store warcprox's deduplication database. (At some point this may be changed.) You can access the admin UI on port 4186 if needed. Deleting records is fine (mnbot does it after 7 days) but if you modify them to point to the wrong record, you'll make warcprox write incorrect revisit records. That's bad.
 
 ### Before spinning up
 
 Try `docker compose run chrome_test /bin/chromium`.
 
-If Chrome spits out a bunch of dbus warnings, but otherwise starts up, check the VNC output to make sure it really did. You can skip this next section.
+Chrome may spit out a bunch of dbus warnings, but if the VNC output shows that it starts up, you can skip this next section.
 
 If Chrome fails to start with `Operation not permitted` or `Permission denied`, check dmesg for conflicts with AppArmor. If AppArmor is complaining, especially if it's about the usage of userns_create, awesome! Read on.
 
@@ -84,7 +54,7 @@ If Chrome fails to start with `Operation not permitted` or `Permission denied`, 
 
 AppArmor sometimes is configured to disable userspace namespacing. Chromium relies on namespacing for sandboxing. (If you're worried about disabling AppArmor protections, remember that the whole reason we're doing this is so the untrusted code can be sandboxed away.)
 
-Many distros offer an existing configuration for Chromium. On my system, these are stored in `ls /etc/apparmor.d`, and the one we want is called `chromium`. In case this isn't on your system, either find an existing profile or create a new one similar to this one stored on my system:
+Many distros offer an existing configuration for Chromium. On my system, these are stored in `/etc/apparmor.d`, and the one we want is called `chromium`. In case this isn't on your system, either find an existing profile or create a new one similar to this one stored on my system:
 
 ```
 abi <abi/4.0>,
@@ -115,4 +85,7 @@ Then change the value of `APPARMOR_PROFILE` in `.env`. (Changing `chromium` to s
 
 ## Target
 
-The target is in `target`. Copy `.env-example` to `.env` and make changes as necessary. Build times are slow because Rust, so for debugging, you'll probably want to do it without the container. If any Rust magicians know how to improve this please let me know.
+> [!WARNING]
+> The target has a few known issues that make it difficult to run unattended. The current plan is to move to an rsync target, so to avoid possibly introducing data loss bugs when the code is going to be replaced anyway, the target is not seeing any development.
+
+The target is in `target`. Copy `.env-example` to `.env` and make changes as necessary. Build times are slow because Rust, so for debugging, you'll probably want to do it without the container.
