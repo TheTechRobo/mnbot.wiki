@@ -3,6 +3,8 @@
 
 Self-hosting mnbot isn't too difficult.
 
+Questions or comments about these instructions! Let me know!
+
 # Basic instructions
 
 ## Tracker, IRC bot, dashboard
