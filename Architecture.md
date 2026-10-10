@@ -1,6 +1,6 @@
 # Tracker
 
-The tracker keeps track of the queue and stores job results. It uses PostgreSQL as the database; see [Database](Database) for more information on its schema.
+The tracker keeps track of the queue and stores job results. It uses PostgreSQL as the database; see [Database](Database) for more information on its schema. In previous versions, RethinkDB was used; this can be found in the `rdb` branch.
 
 ## Bot
 
