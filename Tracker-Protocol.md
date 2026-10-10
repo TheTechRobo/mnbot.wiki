@@ -1,6 +1,3 @@
-> [!NOTE]
-> This applies to the PostgreSQL rewrite, which has not yet been fully released.
-
 The tracker protocol is really simple. It uses WebSocket connections to reduce overhead. Connections have no state, except for HTTP Basic authentication to determine which pipeline the tracker is communicating with.
 
 All commands must be atomic. Either they succeed, or they do not succeed, and there is no intermediate state. If something goes wrong, all persistent state must remain consistent. This allows for retries and makes the system more robust.
