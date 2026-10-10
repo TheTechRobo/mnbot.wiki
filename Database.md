@@ -1,6 +1,3 @@
-> [!NOTE]
-> This applies to the PostgreSQL rewrite, which has not yet been fully released.
-
 # mnbot database design
 
 Because everything is centralized into one tracker, and so much information is kept about jobs, the database schema is rather large.
