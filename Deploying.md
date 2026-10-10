@@ -1,6 +1,3 @@
-> [!NOTE]
-> This applies to the PostgreSQL rewrite, which has not yet been fully released.
-
 Self-hosting mnbot isn't too difficult.
 
 Questions or comments about these instructions! Let me know!
