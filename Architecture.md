@@ -1,6 +1,3 @@
-> [!NOTE]
-> This applies to the PostgreSQL rewrite, which has not yet been fully released.
-
 # Tracker
 
 The tracker keeps track of the queue and stores job results. It uses PostgreSQL as the database; see [Database](Database) for more information on its schema.
