@@ -1,5 +1,7 @@
 # mnbot database design
 
+Note: Previous versions used a different system found in the `rdb` branch.
+
 Because everything is centralized into one tracker, and so much information is kept about jobs, the database schema is rather large.
 
 Wow this got a lot of scope creep. Might need to remove some things later if they're never used.
