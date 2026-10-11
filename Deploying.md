@@ -84,7 +84,4 @@ Then change the value of `APPARMOR_PROFILE` in `.env`. (Changing `chromium` to s
 
 ## Target
 
-> [!WARNING]
-> The target has a few known issues that make it difficult to run unattended. The current plan is to move to an rsync target, so to avoid possibly introducing data loss bugs when the code is going to be replaced anyway, the target is not seeing any development.
-
-The target is in `target`. Copy `.env-example` to `.env` and make changes as necessary. Build times are slow because Rust, so for debugging, you'll probably want to do it without the container.
+Deploy [ateam-airsync](https://github.com/Fusl/ateam-airsync/) and set up whatever software you want to move WARCs beyond it.
