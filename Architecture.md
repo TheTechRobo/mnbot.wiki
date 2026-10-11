@@ -28,7 +28,7 @@ The worker does the browsing. It controls a Chrome instance using [brozzler](htt
 
 ## Uploader
 
-Uploads WARC files to the target. Relies on filename parsing to get certain information without parsing the WARC file.
+Uploads WARC files to the target.
 
 # Target
 
