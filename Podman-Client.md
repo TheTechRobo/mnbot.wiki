@@ -10,7 +10,7 @@ The mnbot client (not the tracker) has a preconfigured Quadlet setup in addition
 2. Go back to the root of the repo. `ln -s client ~/.config/containers/...`
 3. `systemctl --user daemon-reload`
 4. `systemctl --user start mnbot-client`
-5. [make sure the client works]
+5. [make sure the client works and can successfully run jobs]
 6. `systemctl --user start mnbot-warcupload`
 
 The Quadlets run in their own pod (mnbot-client-pod).
