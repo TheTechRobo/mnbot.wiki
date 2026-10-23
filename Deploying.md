@@ -33,6 +33,9 @@ The particular subcommand you will want is `add_pipeline <name>`. You can also s
 
 ## Client
 
+> [!NOTE]
+> A Quadlet setup exists as well. Details can be found on [Podman Client](Podman Client). However, it is still **strongly recommended** to be familiar with these instructions as the Podman setup is less documented and has been tested less.
+
 Because of all the dependencies, it is recommended to run this in Docker, even during development. This means you will have to `docker compose build && docker compose up` whenever you make a change.
 
 Copy `.env-example` to `.env` and make changes as necessary. You should not need to modify `docker-compose.yml`, it is self-contained.
