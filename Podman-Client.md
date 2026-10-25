@@ -7,7 +7,7 @@ The mnbot client (not the tracker) has a preconfigured Quadlet setup in addition
 > If you already have volumes named systemd-rethinkdb or systemd-warcprox, they will conflict. Change the volume definitions to have unique names if you have to (possibly using a `.conf` dropin if you don't want it tracked by Git).
 
 1. Go into `client/_quadlets`. For each `*.d` directory, copy the .conf.example file to .conf and change it as needed. There are some variables that absolutely need to be filled in, and you may also want to disable debugging ports if isolation from other services on the system is necessary.
-2. Go back to the root of the repo. `ln -s client ~/.config/containers/...`
+2. Go back to the root of the repo. `ln -s "$(pwd)/client" ~/.config/containers/...`
 3. `systemctl --user daemon-reload`
 4. `systemctl --user start mnbot-client`
 5. [make sure the client works and can successfully run jobs]
